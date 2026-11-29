@@ -1,0 +1,21 @@
+
+# Playwright
+node_modules/
+.env
+
+/reports/
+/allure-report/
+/custom-report/
+/allure-results/
+
+
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+.claude/
+.commandcode/
+.playwright-cli/
+.playwright-mcp/
