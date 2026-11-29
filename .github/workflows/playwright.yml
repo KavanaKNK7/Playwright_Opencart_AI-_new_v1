@@ -1,96 +1,111 @@
+  # To run manually: open Actions → Playwright Tests → Run workflow.
+name: Playwright Tests
 
-#To run manually: go to your repo → Actions → Playwright Tests → Run workflow → choose your parameters → Run. 
-name: 🎭 Playwright Tests 
-on: 
-push: 
-branches: [master] 
-pull_request: 
-branches: [master] 
-workflow_dispatch:
-inputs: 
-  test_suite: 
-  description: "Select test suite"
-   type: choice 
-  options: 
-  - test:master 
-  - test:sanity 
-  - test:regression 
-  - test:e2e 
-  - test:api
-   - test:web 
-   - test:datadriven 
-   default: "test:e2e" 
-  browser:
-   description: "Select browser" 
-   type: choice 
-  options: 
-  - chromium 
-  - firefox 
-  - webkit 
-  default: "chromium" 
-  mode: 
-  description: "Run mode" type: choice 
-  options: 
-  - headless 
-  - headed 
-  default: "headless"
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      test_suite:
+        description: Select test suite
+        type: choice
+        options:
+          - test:master
+          - test:sanity
+          - test:regression
+          - test:e2e
+          - test:api
+          - test:web
+          - test:datadriven
+        default: test:e2e
+      browser:
+        description: Select browser
+        type: choice
+        options:
+          - chromium
+        default: chromium
+      mode:
+        description: Run mode
+        type: choice
+        options:
+          - headless
+          - headed
+        default: headless
 
-jobs: 
-test: 
-timeout-minutes: 60 
-runs-on: macos-latest 
+permissions:
+  contents: read
 
-steps: 
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: macos-latest
+    env:
+      CI: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-- name: 📥 Checkout Repository 
-uses: actions/checkout@v4 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
 
-- name: Setup Node.js
-  uses: actions/setup-node@v4
-  with:
-    node-version: 22 
+      - name: Install dependencies
+        run: npm ci
 
-- name: 📦 Install Dependencies 
-run: npm ci 
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
 
-- name: 🎭 Install Playwright Browsers 
-run: npx playwright install --with-deps 
+      -  name: ⚙ Create .env File 
+         run: cp .env.example .env 
 
--  name: ⚙ Create .env File 
-run: cp .env.example .env 
+      - name: Run Playwright tests
+        env:
+          TEST_SUITE: ${{ inputs.test_suite || 'test:e2e' }}
+          BROWSER: ${{ inputs.browser || 'chromium' }}
+          RUN_MODE: ${{ inputs.mode || 'headless' }}
+        run: |
+          test_args=(--project="$BROWSER")
+          if [[ "$RUN_MODE" == "headed" ]]; then
+            test_args+=(--headed)
+          fi
 
-- name: 🧪 Run Playwright Tests 
-run: |
- $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}" 
- $browser = "${{ github.event.inputs.browser || 'chromium' }}"
-  $mode = "${{ github.event.inputs.mode || 'headless' }}" 
-  $tag = $suite -replace 'test:', '' 
-  $browserFlag = "--project=$browser" 
-  $modeFlag = if ($mode -eq 'headed') { '--headed' } else { '' } 
-  npx playwright test --grep "@$tag" $browserFlag $modeFlag --reporter=dot -- output=test-results 
-  env:
-   CI: "1" 
-  
-  - name: 📊 Upload Playwright HTML Report 
-  if: always()
-   uses: actions/upload-artifact@v4 
-   with:
-    name: playwright-report 
-    path: reports/ 
-    retention-days: 30
+          case "$TEST_SUITE" in
+            test:web)
+              npx playwright test tests/web "${test_args[@]}"
+              ;;
+            test:e2e)
+              npx playwright test tests/web --grep '@end-to-end' "${test_args[@]}"
+              ;;
+            *)
+              tag="${TEST_SUITE#test:}"
+              npx playwright test --grep "@$tag" "${test_args[@]}"
+              ;;
+          esac
 
-- name: 📋 Upload Custom Report 
-if: always() 
-uses: actions/upload-artifact@v4 
-with: 
- name: custom-report 
- path: custom-report/ 
- retention-days: 30 
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
 
-- name: 📈 Upload Allure Results 
-if: always()
-uses: actions/upload-artifact@v4 
-with: 
- name: allure-results 
- path: allure-results/ 
- retention-days: 30
+      - name: Upload custom report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: custom-report
+          path: custom-report/
+          retention-days: 30
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results
+          path: allure-results/
+          retention-days: 30
