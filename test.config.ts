@@ -6,8 +6,8 @@ export class TestConfig{
     
   
     //valid login credentials
-    email="pavanol@abc.com"
-    password="test@123"
+    email="saiprasad.kallegowda1992@gmail.com"
+    password="kavana@47"
 
     //product details
     productName="MacBook"

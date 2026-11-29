@@ -53,7 +53,7 @@ test('User logout test @master @regression', async () => {
   await loginPage.login(config.email, config.password);
 
   // Step 4: Verify successful login
-  expect(await myAccountPage.isMyAccountPageExists()).toBeTruthy();
+   expect(await myAccountPage.isMyAccountPageExists()).toBe(true);
 
   // Step 5: Click Logout, which returns LogoutPage instance
   logoutPage = await myAccountPage.clickLogout();

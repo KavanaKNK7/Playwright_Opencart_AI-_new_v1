@@ -14,8 +14,8 @@ export class Helper {
 
     static getLoginDetails() {
         return {
-            email: "pavanol@xyz.com",
-            password: "test@123"
+            email: "saiprasad.kallegowda1992@gmail.com",
+            password: "kavana@47"
         };
     }
 }
