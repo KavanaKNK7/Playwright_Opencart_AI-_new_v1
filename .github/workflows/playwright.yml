@@ -25,6 +25,8 @@ on:
         type: choice
         options:
           - chromium
+          - firefox
+          - webkit
         default: chromium
       mode:
         description: Run mode
@@ -59,8 +61,8 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install chromium
 
-      -  name: ⚙ Create .env File 
-         run: cp .env.example .env 
+      - name: Create .env file
+        run: cp .env.example .env
 
       - name: Run Playwright tests
         env:
