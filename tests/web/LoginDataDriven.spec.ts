@@ -4,17 +4,18 @@ import { MyAccountPage } from '../../pages/MyAccountPage';
 import { DataProvider } from '../../utils/dataProvider';
 import { TestConfig } from '../../test.config';
 import { HomePage } from '../../pages/HomePage';
+import path from 'path';
 
 
-//Load JSON test data logindata.json
+//Load JSON test data
 
-const jsonPath="testdata/logindata.json";
+const jsonPath=path.resolve(__dirname, '../../testdata/opencart_logindata.json');
 const jsonTestData=DataProvider.getTestDataFromJson(jsonPath);
 
 
-for(const data of jsonTestData)
+for(const [index, data] of jsonTestData.entries())
 {
-   test(`Login Test with JSON Data: ${data.testName} @datadriven`, async({page})=>{
+   test(`Login Test with JSON Data: ${data.testName} ${index + 1} @datadriven`, async({page})=>{
 
         const config = new TestConfig(); // create instance
         await page.goto(config.appUrl);    // getting appURL from test.config.ts file
@@ -44,15 +45,15 @@ for(const data of jsonTestData)
 
 
 
-//Load CSV test data logindata.json
+//Load CSV test data
 
-const csvPath = "testdata/logindata.csv";
+const csvPath = path.resolve(__dirname, '../../testdata/opencart_logindata.csv');
 const csvTestData = DataProvider.getTestDataFromCsv(csvPath);
 
 
-for(const data of csvTestData)
+for(const [index, data] of csvTestData.entries())
 {
-   test(`Login Test with CSV Data: ${data.testName} @datadriven`, async({page})=>{
+   test(`Login Test with CSV Data: ${data.testName} ${index + 1} @datadriven`, async({page})=>{
 
         const config = new TestConfig(); // create instance
         await page.goto(config.appUrl);    // getting appURL from test.config.ts file
